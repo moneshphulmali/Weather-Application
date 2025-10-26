@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Weather App</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to right, #6dd5fa, #2980b9);
+    color: white;
+    text-align: center;
+    padding: 40px;
+  }
+
+  .container {
+    background: rgba(255,255,255,0.1);
+    padding: 30px;
+    border-radius: 15px;
+    display: inline-block;
+    box-shadow: 0 0 10px rgba(0,0,0,0.3);
+  }
+
+  input {
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+    width: 200px;
+  }
+
+  button {
+    padding: 10px 15px;
+    background-color: #ffcc00;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  button:hover {
+    background-color: #ffaa00;
+  }
+
+  #weatherResult {
+    margin-top: 20px;
+    font-size: 18px;
+  }
+</style>
+</head>
+<body>
+
+  <h1>🌤️ Simple Weather App</h1>
+
+  <div class="container">
+    <input type="text" id="cityInput" placeholder="शहर का नाम डालें...">
+    <button onclick="getWeather()">जानें</button>
+
+    <div id="weatherResult"></div>
+  </div>
+
+  <script>
+    async function getWeather() {
+      const city = document.getElementById("cityInput").value;
+      const apiKey = "0e204ca50e2658037fcd3b537e0bbcaf"; // 🔹 अपनी OpenWeatherMap API key डालें
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric&lang=hi`;
+
+      const resultDiv = document.getElementById("weatherResult");
+      resultDiv.innerHTML = "⏳ कृपया प्रतीक्षा करें...";
+
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.cod === "404") {
+          resultDiv.innerHTML = "❌ शहर नहीं मिला!";
+        } else {
+          resultDiv.innerHTML = `
+            <h2>${data.name}, ${data.sys.country}</h2>
+            <p>🌡️ तापमान: ${data.main.temp} °C</p>
+            <p>💧 नमी: ${data.main.humidity}%</p>
+            <p>🌬️ हवा की गति: ${data.wind.speed} m/s</p>
+            <p>🌥️ मौसम: ${data.weather[0].description}</p>
+          `;
+        }
+      } catch (error) {
+        resultDiv.innerHTML = "⚠️ कोई समस्या हुई!";
+      }
+    }
+  </script>
+
+</body>
+</html>
